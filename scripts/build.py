@@ -40,19 +40,17 @@ def esc(s):
 def offer_card(p):
     code = ""
     if p.get("code"):
-        code = f'<p class="code">Code: <strong>{esc(p["code"])}</strong></p>'
+        code = f'<span class="code">Code <strong>{esc(p["code"])}</strong></span>'
     rel = "sponsored nofollow noopener" if p["referral"] else "nofollow noopener"
-    tag = "Referral link" if p["referral"] else "Regular link (no referral bonus)"
+    tag = "Referral link" if p["referral"] else "Regular link, no referral bonus"
     return (
         f'<div class="offer">'
-        f'<p class="layer">{esc(p["layer"])}</p>'
-        f'<h3><a href="{p["page"]}">{esc(p["name"])}</a></h3>'
-        f'<p class="bonus">{esc(p["bonus"])}</p>'
-        f'<p class="detail">{esc(p["bonus_detail"])}</p>'
-        f"{code}"
-        f'<p><a class="btn" href="{esc(p["link"])}" rel="{rel}" target="_blank">'
-        f'Go to {esc(p["name"])}</a></p>'
-        f'<p class="tag">{tag}</p>'
+        f'<div class="o-name"><span class="layer">{esc(p["layer"])}</span>'
+        f'<h3><a href="{p["page"]}">{esc(p["name"])}</a></h3></div>'
+        f'<div class="o-body"><p class="bonus">{esc(p["bonus"])}</p>'
+        f'<p class="detail">{esc(p["bonus_detail"])}</p>{code}</div>'
+        f'<div class="o-cta"><a class="btn" href="{esc(p["link"])}" rel="{rel}" target="_blank">'
+        f'Go to {esc(p["name"])}</a><span class="tag">{tag}</span></div>'
         f"</div>"
     )
 
@@ -64,7 +62,7 @@ def offers_block():
         "<h2>Current sign-up bonuses</h2>"
         f'<p class="muted">Last checked {updated_text}. Offers change often; '
         "confirm the terms on each company's site.</p>"
-        f'<div class="offer-grid">{cards}</div>'
+        f'<div class="offer-list">{cards}</div>'
         "</section>"
     )
 
@@ -75,12 +73,17 @@ RAKUTEN_JOIN = programs["rakuten"]["link"]
 
 
 def deal_row(d):
-    was = f' <span class="was">usually {esc(d["was"])}</span>' if d.get("was") else ""
+    num = re.sub(r"\s*cash back", "", d["rate"], flags=re.I)
+    upto = ""
+    m = re.match(r"(?i)up to\s+(.*)", num)
+    if m:
+        upto, num = '<span class="upto">up to</span>', m.group(1)
+    was = f'<span class="was">was {esc(d["was"])}</span>' if d.get("was") else ""
     return (
-        f'<li class="deal"><div><strong class="store">{esc(d["store"])}</strong>'
+        f'<li class="deal"><div class="pct">{upto}<span class="n">{esc(num)}</span>{was}</div>'
+        f'<div class="d-info"><strong class="store">{esc(d["store"])}</strong>'
         f'<span class="why">{esc(d["why"])}</span></div>'
-        f'<div class="rate"><span class="pct">{esc(d["rate"])}</span>{was}'
-        f'<a href="{esc(d["link"])}" rel="nofollow noopener" target="_blank">See it on {esc(d["site"])}</a></div></li>'
+        f'<a class="d-link" href="{esc(d["link"])}" rel="nofollow noopener" target="_blank">On {esc(d["site"])} &rarr;</a></li>'
     )
 
 
@@ -109,12 +112,12 @@ def weekly_block():
 
 
 def weekly_top():
-    rows = "".join(deal_row(d) for d in weekly["deals"][:3])
+    rows = "".join(deal_row(d) for d in weekly["deals"][:4])
     return (
-        '<section class="weekly-top"><h2>This week\'s best cash back</h2>'
-        f'<p class="muted">Rates checked {checked_text}.</p>'
+        '<aside class="weekly-top"><p class="kicker">This week\'s best cash back</p>'
         f'<ul class="deals">{rows}</ul>'
-        '<p><a href="/cash-back-deals-this-week/">See all of this week\'s offers &rarr;</a></p></section>'
+        f'<p class="wt-foot"><span>Checked {checked_text}</span>'
+        '<a href="/cash-back-deals-this-week/">All this week\'s offers &rarr;</a></p></aside>'
     )
 
 
@@ -156,26 +159,27 @@ def layout(meta, body):
 <meta property="og:description" content="{esc(meta['description'])}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{canonical}">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='20' width='24' height='6' rx='2' fill='%23146b4a'/%3E%3Crect x='7' y='12' width='18' height='6' rx='2' fill='%23f2b134'/%3E%3Crect x='10' y='4' width='12' height='6' rx='2' fill='%23146b4a'/%3E%3C/svg%3E">
 {faq_ld}
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>The Savings Stack</a>
-    <nav><a href="/cash-back-deals-this-week/">This week</a><a href="/guides/">Guides</a><a href="/programs/">Programs</a><a href="/#bonuses">Bonuses</a><a href="/about/">About</a></nav>
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>The Savings Stack</span></a>
+    <nav><a href="/cash-back-deals-this-week/">This week</a><a href="/guides/">Guides</a><a href="/programs/">Programs</a><a href="/about/">About</a></nav>
   </div>
 </header>
-<p class="topnote wrap">Independent site, not affiliated with any company listed. Some links are referral links. <a href="/about/#disclosure">Details</a></p>
+<p class="topnote wrap">Independent site. Not affiliated with any company listed. Some links are referral links. <a href="/about/#disclosure">How we earn</a></p>
 <main class="wrap">
 {body}
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p><strong>The Savings Stack</strong> &middot; Simple ways to stack savings on everyday family shopping.</p>
-    <p class="muted" id="footer-disclosure">{esc(DISCLOSURE)}</p>
-    <p class="muted"><a href="/about/">About &amp; disclosures</a> &middot; <a href="/privacy/">Privacy</a> &middot; Offers last checked {updated_text}</p>
+    <div class="f-top"><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>The Savings Stack</span></a>
+    <nav><a href="/cash-back-deals-this-week/">This week</a><a href="/guides/">Guides</a><a href="/programs/">Programs</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav></div>
+    <p class="f-disc">{esc(DISCLOSURE)}</p>
+    <p class="f-meta">Offers last checked {updated_text}</p>
   </div>
 </footer>
 </body>
