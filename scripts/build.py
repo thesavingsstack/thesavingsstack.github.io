@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Build The Savings Stack static site.
+
+Source pages live in src/pages/*.html. Each starts with a JSON header comment:
+<!--{"title": "...", "description": "...", "path": "/guides/x/", "section": "guides", "order": 1}-->
+Placeholders in page bodies:
+  {{offers}}          full list of current sign-up bonuses
+  {{offer:ID}}        one program's offer card
+  {{updated}}         date the offers were last checked
+Program offers come from data/offers.json. Output is written to the repo root.
+"""
+import html
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://thesavingsstack.github.io"
+NAME = "The Savings Stack"
+
+offers = json.loads((ROOT / "data" / "offers.json").read_text())
+programs = {p["id"]: p for p in offers["programs"]}
+updated = date.fromisoformat(offers["updated"])
+updated_text = updated.strftime("%B %-d, %Y")
+
+DISCLOSURE = (
+    "The Savings Stack is an independent site. It is not affiliated with, endorsed by or "
+    "sponsored by Rakuten, Swagbucks, Capital One, Ibotta, Aisle, Instacart, inKind or any "
+    "store mentioned here. Some links are personal referral links: if you sign up through "
+    "them, we may earn a referral bonus at no cost to you. Offers change often, so always "
+    "check the current terms on each company's own site before you sign up."
+)
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def offer_card(p):
+    code = ""
+    if p.get("code"):
+        code = f'<p class="code">Code: <strong>{esc(p["code"])}</strong></p>'
+    rel = "sponsored nofollow noopener" if p["referral"] else "nofollow noopener"
+    tag = "Referral link" if p["referral"] else "Regular link (no referral bonus)"
+    return (
+        f'<div class="offer">'
+        f'<p class="layer">{esc(p["layer"])}</p>'
+        f'<h3><a href="{p["page"]}">{esc(p["name"])}</a></h3>'
+        f'<p class="bonus">{esc(p["bonus"])}</p>'
+        f'<p class="detail">{esc(p["bonus_detail"])}</p>'
+        f"{code}"
+        f'<p><a class="btn" href="{esc(p["link"])}" rel="{rel}" target="_blank">'
+        f'Go to {esc(p["name"])}</a></p>'
+        f'<p class="tag">{tag}</p>'
+        f"</div>"
+    )
+
+
+def offers_block():
+    cards = "".join(offer_card(p) for p in offers["programs"])
+    return (
+        '<section class="offers" id="bonuses">'
+        "<h2>Current sign-up bonuses</h2>"
+        f'<p class="muted">Last checked {updated_text}. Offers change often; '
+        "confirm the terms on each company's site.</p>"
+        f'<div class="offer-grid">{cards}</div>'
+        "</section>"
+    )
+
+
+def render_body(body):
+    body = body.replace("{{offers}}", offers_block())
+    body = body.replace("{{updated}}", updated_text)
+    return re.sub(r"\{\{offer:([a-z0-9-]+)\}\}", lambda m: offer_card(programs[m.group(1)]), body)
+
+
+def layout(meta, body):
+    title = meta["title"] if meta["path"] == "/" else f'{meta["title"]} | {NAME}'
+    canonical = SITE + meta["path"]
+    faq_ld = ""
+    faqs = re.findall(r'<details class="faq"><summary>(.*?)</summary>(.*?)</details>', body, re.S)
+    if faqs:
+        items = [
+            {
+                "@type": "Question",
+                "name": re.sub("<[^>]+>", "", q).strip(),
+                "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a).strip()},
+            }
+            for q, a in faqs
+        ]
+        faq_ld = (
+            '<script type="application/ld+json">'
+            + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items})
+            + "</script>"
+        )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(meta['description'])}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(meta['description'])}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{canonical}">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='20' width='24' height='6' rx='2' fill='%23146b4a'/%3E%3Crect x='7' y='12' width='18' height='6' rx='2' fill='%23f2b134'/%3E%3Crect x='10' y='4' width='12' height='6' rx='2' fill='%23146b4a'/%3E%3C/svg%3E">
+{faq_ld}
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>The Savings Stack</a>
+    <nav><a href="/guides/">Guides</a><a href="/programs/">Programs</a><a href="/#bonuses">Bonuses</a><a href="/about/">About</a></nav>
+  </div>
+</header>
+<p class="topnote wrap">Independent site, not affiliated with any company listed. Some links are referral links. <a href="/about/#disclosure">Details</a></p>
+<main class="wrap">
+{body}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>The Savings Stack</strong> &middot; Simple ways to stack savings on everyday family shopping.</p>
+    <p class="muted" id="footer-disclosure">{esc(DISCLOSURE)}</p>
+    <p class="muted"><a href="/about/">About &amp; disclosures</a> &middot; <a href="/privacy/">Privacy</a> &middot; Offers last checked {updated_text}</p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
+def parse(path):
+    text = path.read_text()
+    m = re.match(r"\s*<!--(.*?)-->", text, re.S)
+    meta = json.loads(m.group(1))
+    return meta, text[m.end():].strip()
+
+
+def section_index(section, pages, title, intro, path, description):
+    items = sorted((p for p in pages if p[0].get("section") == section), key=lambda p: p[0].get("order", 99))
+    lis = "".join(
+        f'<li><a href="{m["path"]}">{esc(m["title"])}</a><p>{esc(m["description"])}</p></li>' for m, _ in items
+    )
+    body = f'<h1>{esc(title)}</h1><p class="lead">{intro}</p><ul class="cards">{lis}</ul>'
+    return {"title": title, "description": description, "path": path}, body
+
+
+def write(meta, body):
+    out = ROOT / meta["path"].lstrip("/") / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(layout(meta, render_body(body)))
+
+
+def main():
+    pages = [parse(p) for p in sorted((ROOT / "src" / "pages").glob("*.html"))]
+    pages.append(section_index(
+        "guides", pages, "Savings guides",
+        "Plain-English guides to cash-back sites, receipt apps and stacking them on one purchase.",
+        "/guides/", "Guides to stacking cash back, receipt apps and price checks on everyday family shopping."))
+    pages.append(section_index(
+        "programs", pages, "Savings programs we cover",
+        "What each program does, where it fits in your stack, and its current sign-up bonus.",
+        "/programs/", "How Rakuten, Swagbucks, Capital One Shopping, Ibotta, Aisle, Instacart and inKind work, and how to use them together."))
+    for meta, body in pages:
+        write(meta, body)
+    urls = "".join(
+        f"<url><loc>{SITE}{m['path']}</loc><lastmod>{offers['updated']}</lastmod></url>" for m, _ in pages
+    )
+    (ROOT / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
+    )
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+    (ROOT / ".nojekyll").write_text("")
+    print(f"Built {len(pages)} pages")
+
+
+if __name__ == "__main__":
+    main()

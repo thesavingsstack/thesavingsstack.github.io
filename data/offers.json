@@ -1,0 +1,83 @@
+{
+  "updated": "2026-12-12",
+  "programs": [
+    {
+      "id": "rakuten",
+      "name": "Rakuten",
+      "layer": "Cash-back site",
+      "page": "/programs/rakuten/",
+      "link": "https://www.rakuten.com/r/LOVING2176?eeid=6991100",
+      "referral": true,
+      "bonus": "$50 bonus after you spend $50",
+      "bonus_detail": "New members who join through this link and make qualifying purchases totaling $50 within 90 days get a $50 bonus. US only. This higher bonus runs through Dec 31, 2026.",
+      "featured": true
+    },
+    {
+      "id": "swagbucks",
+      "name": "Swagbucks",
+      "layer": "Cash-back site",
+      "page": "/programs/swagbucks/",
+      "link": "https://www.swagbucks.com/profile/r_XDQ8D0K3G3xXJuHB?rp=1",
+      "referral": true,
+      "bonus": "Up to $13 when you join",
+      "bonus_detail": "300 SB ($3) after you earn your first 300 SB within 30 days, plus a $10 Shop bonus when you activate it in Swag Ups and spend $25+ in one Swagbucks Shop purchase within 30 days. New members only; some stores are excluded from the Shop bonus.",
+      "featured": true
+    },
+    {
+      "id": "capital-one-shopping",
+      "name": "Capital One Shopping",
+      "layer": "Price-check extension",
+      "page": "/programs/capital-one-shopping/",
+      "link": "https://capitaloneshopping.com",
+      "referral": false,
+      "bonus": "Free price checks and coupons",
+      "bonus_detail": "A free browser extension and app that checks other sellers' prices and tries coupon codes at checkout. You don't need a Capital One card.",
+      "featured": true
+    },
+    {
+      "id": "ibotta",
+      "name": "Ibotta",
+      "layer": "Receipt app",
+      "page": "/programs/ibotta/",
+      "link": "https://ibotta.onelink.me/iUfE/8cc13c64?friend_code=vtypdjy",
+      "code": "VTYPDJY",
+      "referral": true,
+      "bonus": "$5 welcome bonus",
+      "bonus_detail": "New users who sign up with code VTYPDJY on their own device and redeem a qualifying offer within 14 days get a welcome bonus (amount can vary by offer).",
+      "featured": true
+    },
+    {
+      "id": "aisle",
+      "name": "Aisle",
+      "layer": "Receipt app",
+      "page": "/programs/aisle/",
+      "link": "https://discover.gotoaisle.com/invite/SmXL5zdyUQ",
+      "referral": true,
+      "bonus": "$5 bonus",
+      "bonus_detail": "Sign up through this link, claim an offer, buy it in store and submit your receipt to get a $5 bonus.",
+      "featured": false
+    },
+    {
+      "id": "instacart",
+      "name": "Instacart",
+      "layer": "Grocery delivery",
+      "page": "/programs/instacart/",
+      "link": "https://inst.cr/t/ae3699bc1",
+      "referral": true,
+      "bonus": "Up to $40 off your first 2 orders",
+      "bonus_detail": "New customers get credit across their first two orders ($35+ each from one store). Credit excludes fees, taxes, tips, alcohol and some order types. Not available in Washington state. Amounts can vary.",
+      "featured": false
+    },
+    {
+      "id": "inkind",
+      "name": "inKind",
+      "layer": "Dining app",
+      "page": "/programs/inkind/",
+      "link": "https://app.inkind.com/refer/6CTWJ39P",
+      "referral": true,
+      "bonus": "$25 off a $50+ meal",
+      "bonus_detail": "New diners only. Click the link before creating your account. Your first meal must be $50+ before tax and tip, paid through the app.",
+      "featured": false
+    }
+  ]
+}

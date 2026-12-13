@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://thesavingsstack.github.io/sitemap.xml
