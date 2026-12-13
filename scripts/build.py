@@ -155,6 +155,7 @@ def layout(meta, body):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(meta['description'])}">
 <link rel="canonical" href="{canonical}">
+<meta name="google-site-verification" content="aO4BCubXKJxWVl4V_84mWWJ4JUsnsdz-aZTtEOktsbQ">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(meta['description'])}">
 <meta property="og:type" content="website">
