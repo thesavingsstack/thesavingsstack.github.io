@@ -160,7 +160,7 @@ def layout(meta, body):
 <meta property="og:type" content="website">
 <meta property="og:url" content="{canonical}">
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="/assets/style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='20' width='24' height='6' rx='2' fill='%23146b4a'/%3E%3Crect x='7' y='12' width='18' height='6' rx='2' fill='%23f2b134'/%3E%3Crect x='10' y='4' width='12' height='6' rx='2' fill='%23146b4a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='20' width='24' height='6' rx='2' fill='%23111111'/%3E%3Crect x='7' y='12' width='18' height='6' rx='2' fill='%23e4002b'/%3E%3Crect x='10' y='4' width='12' height='6' rx='2' fill='%23111111'/%3E%3C/svg%3E">
 {faq_ld}
 </head>
 <body>
