@@ -1,0 +1,26 @@
+{
+  "checked": "2026-12-12",
+  "event": {
+    "title": "Rakuten Triple Cash Back event",
+    "text": "Rakuten is running Triple Cash Back at a long list of stores, with many rates at three times their usual level. Rakuten hasn't posted an end date, so if a store you need is on the list, it's worth buying sooner rather than later.",
+    "link": "https://www.rakuten.com/f/promotion"
+  },
+  "deals": [
+    {"store": "Nike", "rate": "10% cash back", "was": "2%", "site": "Rakuten", "link": "https://www.rakuten.com/shop/nike", "why": "Kids' and adult sneakers and activewear."},
+    {"store": "adidas", "rate": "Up to 10% cash back", "was": "2%", "site": "Rakuten", "link": "https://www.rakuten.com/shop/adidas", "why": "Shoes and gear for the whole family."},
+    {"store": "Kids Foot Locker", "rate": "9% cash back", "was": "3%", "site": "Rakuten", "link": "https://www.rakuten.com/f/promotion", "why": "Kids' sneakers, with a sale on top."},
+    {"store": "LEGO", "rate": "Up to 7.5% cash back", "was": "2.5%", "site": "Rakuten", "link": "https://www.rakuten.com/shop/lego", "why": "A top holiday gift, at triple the usual rate."},
+    {"store": "Macy's", "rate": "7% cash back", "was": "2%", "site": "Rakuten", "link": "https://www.rakuten.com/shop/macys", "why": "Gifts, kids' clothes and home basics."},
+    {"store": "Carter's", "rate": "6% cash back", "was": "2%", "site": "Rakuten", "link": "https://www.rakuten.com/shop/carters", "why": "Baby and kids' clothes."},
+    {"store": "Gap", "rate": "6% cash back", "was": "2%", "site": "Rakuten", "link": "https://www.rakuten.com/shop/gap", "why": "Includes Gap Kids and baby."},
+    {"store": "Sam's Club", "rate": "3% cash back", "was": "1%", "site": "Rakuten", "link": "https://www.rakuten.com/shop/samsclub", "why": "Bulk groceries and household supplies."}
+  ],
+  "steady": [
+    {"store": "Old Navy", "rate": "2%"},
+    {"store": "Kohl's", "rate": "2%"},
+    {"store": "Chewy", "rate": "2%"},
+    {"store": "Target", "rate": "1%"},
+    {"store": "Instacart", "rate": "1%"},
+    {"store": "Walmart", "rate": "no cash back on Rakuten right now"}
+  ]
+}

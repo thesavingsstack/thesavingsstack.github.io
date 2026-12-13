@@ -87,3 +87,14 @@ details.faq summary { font-weight: 700; cursor: pointer; }
   h1, .hero h1 { font-size: 1.8rem; }
   nav a { margin-left: 12px; }
 }
+
+.deals { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 10px; }
+.deal { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
+.deal .store { display: block; font-size: 1.1rem; color: var(--green-dark); }
+.deal .why { display: block; font-size: .9rem; color: var(--muted); }
+.deal .rate { text-align: right; }
+.deal .pct { display: block; font-weight: 800; font-size: 1.15rem; }
+.deal .was { display: block; font-size: .8rem; color: var(--muted); text-decoration: line-through; }
+.deal .rate a { font-size: .85rem; }
+.weekly-top { margin-top: 1rem; }
+@media (max-width: 600px) { .deal .rate { text-align: left; } }

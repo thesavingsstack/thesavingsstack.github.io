@@ -69,7 +69,57 @@ def offers_block():
     )
 
 
+weekly = json.loads((ROOT / "data" / "weekly.json").read_text())
+checked_text = date.fromisoformat(weekly["checked"]).strftime("%B %-d, %Y")
+RAKUTEN_JOIN = programs["rakuten"]["link"]
+
+
+def deal_row(d):
+    was = f' <span class="was">usually {esc(d["was"])}</span>' if d.get("was") else ""
+    return (
+        f'<li class="deal"><div><strong class="store">{esc(d["store"])}</strong>'
+        f'<span class="why">{esc(d["why"])}</span></div>'
+        f'<div class="rate"><span class="pct">{esc(d["rate"])}</span>{was}'
+        f'<a href="{esc(d["link"])}" rel="nofollow noopener" target="_blank">See it on {esc(d["site"])}</a></div></li>'
+    )
+
+
+def weekly_block():
+    ev = weekly.get("event")
+    event = ""
+    if ev:
+        event = (
+            f'<div class="callout"><p><strong>{esc(ev["title"])}.</strong> {esc(ev["text"])} '
+            f'<a href="{esc(ev["link"])}" rel="nofollow noopener" target="_blank">See the full list on Rakuten</a>.</p></div>'
+        )
+    rows = "".join(deal_row(d) for d in weekly["deals"])
+    steady = ", ".join(f'{esc(s["store"])} ({esc(s["rate"])})' for s in weekly["steady"])
+    return (
+        f'<p class="muted">Rates checked {checked_text}. Cash-back rates change daily, so confirm the rate on the '
+        "cash-back site before you buy.</p>"
+        f"{event}"
+        f'<ul class="deals">{rows}</ul>'
+        f'<p><strong>Steady rates at other family favorites:</strong> {steady}.</p>'
+        f'<div class="callout"><p><strong>New to Rakuten?</strong> Join first so these purchases count toward the '
+        f'new-member bonus ({esc(programs["rakuten"]["bonus"])}). '
+        f'<a href="{esc(RAKUTEN_JOIN)}" rel="sponsored nofollow noopener" target="_blank">Join Rakuten</a> '
+        '<span class="muted">(referral link)</span></p></div>'
+        '<p class="muted">Store links above are regular links to each store\'s page on Rakuten (no referral bonus).</p>'
+    )
+
+
+def weekly_top():
+    rows = "".join(deal_row(d) for d in weekly["deals"][:3])
+    return (
+        '<section class="weekly-top"><h2>This week\'s best cash back</h2>'
+        f'<p class="muted">Rates checked {checked_text}.</p>'
+        f'<ul class="deals">{rows}</ul>'
+        '<p><a href="/cash-back-deals-this-week/">See all of this week\'s offers &rarr;</a></p></section>'
+    )
+
+
 def render_body(body):
+    body = body.replace("{{weekly}}", weekly_block()).replace("{{weekly_top}}", weekly_top())
     body = body.replace("{{offers}}", offers_block())
     body = body.replace("{{updated}}", updated_text)
     return re.sub(r"\{\{offer:([a-z0-9-]+)\}\}", lambda m: offer_card(programs[m.group(1)]), body)
@@ -114,7 +164,7 @@ def layout(meta, body):
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>The Savings Stack</a>
-    <nav><a href="/guides/">Guides</a><a href="/programs/">Programs</a><a href="/#bonuses">Bonuses</a><a href="/about/">About</a></nav>
+    <nav><a href="/cash-back-deals-this-week/">This week</a><a href="/guides/">Guides</a><a href="/programs/">Programs</a><a href="/#bonuses">Bonuses</a><a href="/about/">About</a></nav>
   </div>
 </header>
 <p class="topnote wrap">Independent site, not affiliated with any company listed. Some links are referral links. <a href="/about/#disclosure">Details</a></p>
@@ -167,8 +217,9 @@ def main():
         "/programs/", "How Rakuten, Swagbucks, Capital One Shopping, Ibotta, Aisle, Instacart and inKind work, and how to use them together."))
     for meta, body in pages:
         write(meta, body)
+    last = max(offers["updated"], weekly["checked"])
     urls = "".join(
-        f"<url><loc>{SITE}{m['path']}</loc><lastmod>{offers['updated']}</lastmod></url>" for m, _ in pages
+        f"<url><loc>{SITE}{m['path']}</loc><lastmod>{last}</lastmod></url>" for m, _ in pages
     )
     (ROOT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
